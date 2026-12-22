@@ -1,3 +1,4 @@
+from django.db.models import Count
 import io
 import qrcode
 from django.http import HttpResponse
@@ -94,3 +95,29 @@ def qr(request, ticket_id):
     buf = io.BytesIO()
     qrcode.make(f"UNIFLOW|{t.code}|{t.student.username}").save(buf, format='PNG')
     return HttpResponse(buf.getvalue(), content_type='image/png')
+@staff_only
+def analytics(request):
+    depts = Department.objects.annotate(total=Count('ticket'))
+    labels = [d.name for d in depts]
+    totals = [d.total for d in depts]
+
+    avg_waits = []
+    for d in depts:
+        waits = [
+            (t.called_at - t.created_at).total_seconds() / 60
+            for t in d.ticket_set.exclude(called_at=None)
+        ]
+        avg_waits.append(round(sum(waits) / len(waits), 1) if waits else 0)
+
+    stats = {
+        'total': Ticket.objects.count(),
+        'waiting': Ticket.objects.filter(status='waiting').count(),
+        'serving': Ticket.objects.filter(status='serving').count(),
+        'done': Ticket.objects.filter(status='done').count(),
+    }
+    return render(request, 'analytics.html', {
+        'labels': labels,
+        'totals': totals,
+        'avg_waits': avg_waits,
+        'stats': stats,
+    })
