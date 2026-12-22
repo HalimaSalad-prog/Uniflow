@@ -1,3 +1,6 @@
+import io
+import qrcode
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -85,3 +88,9 @@ def finish(request, ticket_id, action):
         t.finished_at = timezone.now()
         t.save()
     return redirect('staff')
+@login_required
+def qr(request, ticket_id):
+    t = get_object_or_404(Ticket, id=ticket_id, student=request.user)
+    buf = io.BytesIO()
+    qrcode.make(f"UNIFLOW|{t.code}|{t.student.username}").save(buf, format='PNG')
+    return HttpResponse(buf.getvalue(), content_type='image/png')

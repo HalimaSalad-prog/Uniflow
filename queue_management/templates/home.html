@@ -14,6 +14,7 @@
     {% endif %}
     {% if active.priority %}<span class="badge bg-warning text-dark">Urgent</span>{% endif %}
     <div class="small opacity-75 mt-2">This page refreshes automatically.</div>
+      <img src="{% url 'qr' active.id %}" class="bg-white p-2 rounded mt-3" width="140" alt="QR">
 </div>
 
 {% else %}
