@@ -1,16 +1,67 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{% if active %}
+<meta http-equiv="refresh" content="10">
+<div class="card p-4 mb-4 text-white" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+    <div class="small text-uppercase opacity-75">Your ticket · {{ active.department.name }}</div>
+    <div style="font-size:3rem; font-weight:800; letter-spacing:2px;">{{ active.code }}</div>
+    {% if active.status == 'serving' %}
+    <h4>🎉 It's your turn! Please go to the service desk.</h4>
+    {% else %}
+    <h5>Position in queue: {{ active.position }}</h5>
+    <h5>Estimated wait: ~{{ active.wait_minutes }} min</h5>
+    {% endif %}
+    {% if active.priority %}<span class="badge bg-warning text-dark">Urgent</span>{% endif %}
+    <div class="small opacity-75 mt-2">This page refreshes automatically.</div>
+</div>
+
+{% else %}
 <h4 class="mb-3">Choose a service</h4>
 <div class="row g-3">
     {% for d in departments %}
     <div class="col-md-4">
         <div class="card p-3 h-100">
             <h5>{{ d.name }}</h5>
-            <p class="text-muted small mb-0">Average service: {{ d.avg_minutes }} min</p>
+            <p class="text-muted small">Average service: {{ d.avg_minutes }} min</p>
+            <form method="post" action="{% url 'join' d.id %}">
+                {% csrf_token %}
+                <input name="reason" class="form-control mb-2" placeholder="Reason (optional)">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="urgent" id="u{{ d.id }}">
+                    <label class="form-check-label small" for="u{{ d.id }}">Urgent request</label>
+                </div>
+                <button class="btn btn-primary w-100">Get Ticket</button>
+            </form>
         </div>
     </div>
     {% empty %}
     <p>No departments yet. Add some in /admin.</p>
     {% endfor %}
+</div>
+{% endif %}
+
+<h5 class="mt-5">Service history</h5>
+<div class="card p-3">
+    <table class="table mb-0">
+        <tr>
+            <th>Ticket</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
+        {% for t in history %}
+        <tr>
+            <td>{{ t.code }}</td>
+            <td>{{ t.department.name }}</td>
+            <td>{{ t.get_status_display }}</td>
+            <td>{{ t.created_at|date:"d M H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-muted">No visits yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
 </div>
 {% endblock %}
