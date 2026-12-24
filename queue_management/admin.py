@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Department
+from .models import Department, Ticket
 
 admin.site.register(Department)
-# Register your models here.
+admin.site.register(Ticket)
+admin.site.site_header = "UniFlow Administration"
