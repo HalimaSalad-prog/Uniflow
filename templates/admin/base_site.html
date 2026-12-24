@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | UniFlow Admin{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">⚡ UniFlow Admin</a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  html:root { --header-bg: #1e3a8a; --header-color: #fff; --header-branding-color: #fff; --header-link-color: #fff; --breadcrumbs-bg: #2563eb; --button-bg: #2563eb; --default-button-bg: #1d4ed8; }
+  .module { border-radius: 12px; overflow: hidden; }
+  .module caption, .module h2 { background: #2563eb; color: #fff; }
+  .button, input[type=submit] { border-radius: 8px; }
+</style>
+{% endblock %}

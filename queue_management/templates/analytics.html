@@ -5,7 +5,7 @@
   .pill { background: #fff; border-radius: 12px; padding: 8px 14px; box-shadow: 0 4px 14px rgba(30,58,138,.07); font-size: .9rem; }
   .avatar { width: 40px; height: 40px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
   .stat { color: #fff; border-radius: 18px; padding: 18px; height: 100%; }
-  .stat .num { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+  .stat .num { font-size: 2.1rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
   .stat .ico { width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
   .s1 { background: linear-gradient(135deg, #2563eb, #3b82f6); }
   .s2 { background: linear-gradient(135deg, #16a34a, #22c55e); }
@@ -45,7 +45,7 @@
   <div class="col-xl-8"><div class="card p-3"><h6 class="fw-bold">Tickets overview (today)</h6><div style="height:260px"><canvas id="hourChart"></canvas></div></div></div>
   <div class="col-xl-4">
     <div class="card p-3 h-100">
-      <h6 class="fw-bold">Tickets by department</h6>
+      <h6 class="fw-bold">Tickets by department (all time)</h6>
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <div style="width:180px;height:180px"><canvas id="deptChart"></canvas></div>
         <ul class="list-unstyled mb-0 flex-grow-1 small">
@@ -120,7 +120,7 @@
   const palette = get('palette');
   const grand = get('grand');
 
-  const mk = (label, data, color, fill) => ({ label: label, data: data, borderColor: color, backgroundColor: fill, fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: color });
+  const mk = (label, data, color, fill) => ({ label: label, data: data, borderColor: color, backgroundColor: fill, fill: true, tension: 0, pointRadius: 3, pointBackgroundColor: color });
   new Chart(document.getElementById('hourChart'), {
     type: 'line',
     data: { labels: get('hour_labels'), datasets: [
@@ -128,7 +128,7 @@
       mk('Served', get('h_served'), '#22c55e', 'rgba(34,197,94,.10)'),
       mk('Skipped', get('h_skipped'), '#ef4444', 'rgba(239,68,68,.08)')
     ] },
-    options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
   });
 
   const centerText = { id: 'centerText', afterDraw(chart) {
@@ -158,3 +158,4 @@
   });
 </script>
 {% endblock %}
+

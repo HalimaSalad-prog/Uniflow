@@ -108,7 +108,7 @@ def analytics(request):
     now = timezone.localtime()
     today = now.date()
     yesterday = today - timedelta(days=1)
-    palette = ['#2563eb', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4']
+    palette = ['#2563eb', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b']
 
     depts = list(Department.objects.annotate(total=Count('ticket')))
     labels = [d.name for d in depts]
@@ -205,3 +205,4 @@ def analytics(request):
         'heat': heat,
         'live': live,
     })
+
