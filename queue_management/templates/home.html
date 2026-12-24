@@ -3,66 +3,81 @@
 
 {% if active %}
 <meta http-equiv="refresh" content="10">
-<div class="card p-4 mb-4 text-white" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
-    <div class="small text-uppercase opacity-75">Your ticket · {{ active.department.name }}</div>
-    <div style="font-size:3rem; font-weight:800; letter-spacing:2px;">{{ active.code }}</div>
-    {% if active.status == 'serving' %}
-    <h4>🎉 It's your turn! Please go to the service desk.</h4>
-    {% else %}
-    <h5>Position in queue: {{ active.position }}</h5>
-    <h5>Estimated wait: ~{{ active.wait_minutes }} min</h5>
-    {% endif %}
-    {% if active.priority %}<span class="badge bg-warning text-dark">Urgent</span>{% endif %}
-    <div class="small opacity-75 mt-2">This page refreshes automatically.</div>
-      <img src="{% url 'qr' active.id %}" class="bg-white p-2 rounded mt-3" width="140" alt="QR">
+<div class="hero p-4 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-md-8">
+      <div class="small text-uppercase opacity-75">Your ticket · {{ active.department.name }}</div>
+      <div class="code my-2">{{ active.code }}</div>
+      {% if active.status == 'serving' %}
+      <div class="alert alert-success mb-0 mt-3"><strong>🎉 It's your turn!</strong> Please go to the {{ active.department.name }} desk now.</div>
+      {% else %}
+      <div class="row g-2 mt-2">
+        <div class="col-4"><div class="mini"><div class="small opacity-75">Position</div><div class="fs-3 fw-bold">{{ active.position }}</div></div></div>
+        <div class="col-4"><div class="mini"><div class="small opacity-75">Ahead of you</div><div class="fs-3 fw-bold">{{ active.position|add:"-1" }}</div></div></div>
+        <div class="col-4"><div class="mini"><div class="small opacity-75">Est. wait</div><div class="fs-3 fw-bold">~{{ active.wait_minutes }}<span class="fs-6"> min</span></div></div></div>
+      </div>
+      {% endif %}
+      {% if active.priority %}<span class="badge bg-warning text-dark mt-3">Urgent</span>{% endif %}
+      <div class="small opacity-75 mt-3"><i class="bi bi-arrow-repeat"></i> This page updates automatically every 10 seconds.</div>
+    </div>
+    <div class="col-md-4 text-center">
+      <img src="{% url 'qr' active.id %}" class="bg-white p-2 rounded-4" width="160" alt="Ticket QR code">
+      <div class="small opacity-75 mt-2">Show this at the desk</div>
+    </div>
+  </div>
 </div>
 
 {% else %}
-<h4 class="mb-3">Choose a service</h4>
+<div class="mb-3">
+  <h4 class="fw-bold mb-0">Choose a service</h4>
+  <div class="text-muted small">Pick a department and get your ticket in one tap.</div>
+</div>
 <div class="row g-3">
-    {% for d in departments %}
-    <div class="col-md-4">
-        <div class="card p-3 h-100">
-            <h5>{{ d.name }}</h5>
-            <p class="text-muted small">Average service: {{ d.avg_minutes }} min</p>
-            <form method="post" action="{% url 'join' d.id %}">
-                {% csrf_token %}
-                <input name="reason" class="form-control mb-2" placeholder="Reason (optional)">
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="urgent" id="u{{ d.id }}">
-                    <label class="form-check-label small" for="u{{ d.id }}">Urgent request</label>
-                </div>
-                <button class="btn btn-primary w-100">Get Ticket</button>
-            </form>
+  {% for d in departments %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="dept-ico">{% if d.code == 'REG' %}<i class="bi bi-journal-text"></i>{% elif d.code == 'FIN' %}<i class="bi bi-cash-coin"></i>{% elif d.code == 'IT' %}<i class="bi bi-pc-display"></i>{% else %}<i class="bi bi-building"></i>{% endif %}</div>
+        <div>
+          <h5 class="mb-0">{{ d.name }}</h5>
+          <div class="text-muted small">About {{ d.avg_minutes }} min per student</div>
         </div>
+      </div>
+      <form method="post" action="{% url 'join' d.id %}">
+        {% csrf_token %}
+        <input name="reason" class="form-control mb-2" placeholder="Reason (optional)">
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="urgent" id="u{{ d.id }}">
+          <label class="form-check-label small" for="u{{ d.id }}">Urgent request</label>
+        </div>
+        <button class="btn btn-primary w-100"><i class="bi bi-ticket-perforated"></i> Get Ticket</button>
+      </form>
     </div>
-    {% empty %}
-    <p>No departments yet. Add some in /admin.</p>
-    {% endfor %}
+  </div>
+  {% empty %}
+  <p>No departments yet. Add some in /admin.</p>
+  {% endfor %}
 </div>
 {% endif %}
 
-<h5 class="mt-5">Service history</h5>
+<h5 class="fw-bold mt-5 mb-3">Service history</h5>
 <div class="card p-3">
-    <table class="table mb-0">
-        <tr>
-            <th>Ticket</th>
-            <th>Department</th>
-            <th>Status</th>
-            <th>Date</th>
-        </tr>
-        {% for t in history %}
-        <tr>
-            <td>{{ t.code }}</td>
-            <td>{{ t.department.name }}</td>
-            <td>{{ t.get_status_display }}</td>
-            <td>{{ t.created_at|date:"d M H:i" }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4" class="text-muted">No visits yet.</td>
-        </tr>
-        {% endfor %}
-    </table>
+  <div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Ticket</th><th>Department</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+    {% for t in history %}
+    <tr>
+      <td class="fw-semibold">{{ t.code }}</td>
+      <td>{{ t.department.name }}</td>
+      <td>{% if t.status == 'done' %}<span class="badge bg-success">Completed</span>{% else %}<span class="badge bg-warning text-dark">Skipped</span>{% endif %}</td>
+      <td>{{ t.created_at|date:"d M Y, H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-muted">No visits yet. Your finished tickets will appear here.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
 </div>
 {% endblock %}

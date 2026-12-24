@@ -1,11 +1,18 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="card p-4 mx-auto" style="max-width:420px">
-    <h3 class="mb-3">Create account</h3>
+<div class="auth-wrap">
+  <div class="card auth-card p-4">
+    <div class="text-center mb-3">
+      <div class="auth-ico"><i class="bi bi-person-plus-fill"></i></div>
+      <h3 class="fw-bold mt-2 mb-0">Create your account</h3>
+      <div class="text-muted small">Join the queue from your phone, no more standing in line</div>
+    </div>
     <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-primary w-100">Register</button>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary w-100 py-2">Register</button>
     </form>
+    <p class="text-center small mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </div>
 </div>
 {% endblock %}
