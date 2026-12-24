@@ -1,80 +1,160 @@
 {% extends 'staff_base.html' %}
 {% block content %}
 <meta http-equiv="refresh" content="30">
-<div class="d-flex justify-content-between align-items-center mb-4">
+<style>
+  .pill { background: #fff; border-radius: 12px; padding: 8px 14px; box-shadow: 0 4px 14px rgba(30,58,138,.07); font-size: .9rem; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+  .stat { color: #fff; border-radius: 18px; padding: 18px; height: 100%; }
+  .stat .num { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+  .stat .ico { width: 46px; height: 46px; border-radius: 12px; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .s1 { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .s2 { background: linear-gradient(135deg, #16a34a, #22c55e); }
+  .s3 { background: linear-gradient(135deg, #f59e0b, #fb923c); }
+  .s4 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+  .s5 { background: linear-gradient(135deg, #0891b2, #22d3ee); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .tk { background: #e0e7ff; color: #3730a3; font-weight: 700; padding: 3px 10px; border-radius: 8px; }
+  .heat-row { display: grid; grid-template-columns: 92px repeat(7, 1fr); gap: 4px; margin-bottom: 4px; align-items: center; font-size: .72rem; }
+  .hc { height: 28px; border-radius: 6px; }
+  .hd { text-align: center; color: #64748b; }
+  .hl { color: #64748b; }
+  .circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
     <h3 class="mb-0 fw-bold">Dashboard</h3>
-    <div class="text-muted small">Monitor your campus queues in real time</div>
+    <div class="text-muted small">Monitor your queue system performance in real time</div>
   </div>
-  <a class="btn btn-primary" href="{% url 'staff' %}"><i class="bi bi-megaphone"></i> Manage queue</a>
+  <div class="d-flex align-items-center gap-3">
+    <span class="pill"><i class="bi bi-calendar3"></i> {{ now|date:"d M Y" }}</span>
+    <a class="btn btn-primary" href="{% url 'staff' %}"><i class="bi bi-megaphone"></i> Manage queue</a>
+    <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+  </div>
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-6 col-lg-3"><div class="stat s1"><div class="small opacity-75">Total tickets</div><div class="num">{{ stats.total }}</div><div class="small opacity-75">{{ stats.today }} today</div></div></div>
-  <div class="col-6 col-lg-3"><div class="stat s2"><div class="small opacity-75">Served today</div><div class="num">{{ stats.served_today }}</div><div class="small opacity-75">{{ stats.done }} completed overall</div></div></div>
-  <div class="col-6 col-lg-3"><div class="stat s3"><div class="small opacity-75">Average wait</div><div class="num">{{ stats.avg_wait }} <span class="fs-6">min</span></div><div class="small opacity-75">from ticket to call</div></div></div>
-  <div class="col-6 col-lg-3"><div class="stat s4"><div class="small opacity-75">Waiting now</div><div class="num">{{ stats.waiting }}</div><div class="small opacity-75">{{ stats.serving }} being served</div></div></div>
+  <div class="col-6 col-md-4 col-xl"><div class="stat s1"><div class="d-flex justify-content-between"><div><div class="small opacity-75">Tickets today</div><div class="num">{{ stats.today }}</div></div><div class="ico"><i class="bi bi-ticket-perforated"></i></div></div><div class="small opacity-75 mt-2">{% if trend_today is not None %}{% if trend_today >= 0 %}▲{% else %}▼{% endif %} {{ trend_today|cut:"-" }}% from yesterday{% else %}Today so far{% endif %}</div></div></div>
+  <div class="col-6 col-md-4 col-xl"><div class="stat s2"><div class="d-flex justify-content-between"><div><div class="small opacity-75">Served today</div><div class="num">{{ stats.served_today }}</div></div><div class="ico"><i class="bi bi-check-circle"></i></div></div><div class="small opacity-75 mt-2">{% if trend_served is not None %}{% if trend_served >= 0 %}▲{% else %}▼{% endif %} {{ trend_served|cut:"-" }}% from yesterday{% else %}{{ stats.done }} completed overall{% endif %}</div></div></div>
+  <div class="col-6 col-md-4 col-xl"><div class="stat s3"><div class="d-flex justify-content-between"><div><div class="small opacity-75">Average wait</div><div class="num">{{ stats.avg_wait }} <span class="fs-6">mins</span></div></div><div class="ico"><i class="bi bi-clock-history"></i></div></div><div class="small opacity-75 mt-2">From ticket to call</div></div></div>
+  <div class="col-6 col-md-4 col-xl"><div class="stat s4"><div class="d-flex justify-content-between"><div><div class="small opacity-75">Waiting now</div><div class="num">{{ stats.waiting }}</div></div><div class="ico"><i class="bi bi-people"></i></div></div><div class="small opacity-75 mt-2">{{ stats.serving }} being served</div></div></div>
+  <div class="col-6 col-md-4 col-xl"><div class="stat s5"><div class="d-flex justify-content-between"><div><div class="small opacity-75">Active departments</div><div class="num">{{ stats.active_depts }} <span class="fs-6">/ {{ stats.dept_count }}</span></div></div><div class="ico"><i class="bi bi-building"></i></div></div><div class="small opacity-75 mt-2">Have people in line</div></div></div>
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-lg-8"><div class="card p-3"><h6 class="fw-bold">Tickets today by hour</h6><canvas id="hourChart" height="110"></canvas></div></div>
-  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold">Tickets by department</h6><canvas id="deptChart"></canvas></div></div>
+  <div class="col-xl-8"><div class="card p-3"><h6 class="fw-bold">Tickets overview (today)</h6><div style="height:260px"><canvas id="hourChart"></canvas></div></div></div>
+  <div class="col-xl-4">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold">Tickets by department</h6>
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div style="width:180px;height:180px"><canvas id="deptChart"></canvas></div>
+        <ul class="list-unstyled mb-0 flex-grow-1 small">
+          {% for l in legend %}
+          <li class="d-flex justify-content-between mb-2"><span><i class="dot" style="background:{{ l.color }}"></i>{{ l.name }}</span><span class="fw-semibold">{{ l.pct }}% <span class="text-muted">({{ l.total }})</span></span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-7">
-    <div class="card p-3">
-      <h6 class="fw-bold">Live queue</h6>
+<div class="row g-3 mb-3">
+  <div class="col-xl-5">
+    <div class="card p-3 h-100">
+      <div class="d-flex justify-content-between"><h6 class="fw-bold">Live queue</h6><a class="small" href="{% url 'staff' %}">View all</a></div>
       <div class="table-responsive">
-      <table class="table align-middle mb-0">
-        <thead><tr><th>Ticket</th><th>Department</th><th>Student</th><th>Status</th><th>Position</th></tr></thead>
+      <table class="table align-middle mb-0 small">
+        <thead><tr><th>Ticket</th><th>Department</th><th>Student</th><th>Status</th></tr></thead>
         <tbody>
         {% for t in live %}
         <tr>
-          <td class="fw-semibold">{{ t.code }}{% if t.priority %} <span class="badge bg-warning text-dark">Urgent</span>{% endif %}</td>
+          <td><span class="tk">{{ t.code }}</span>{% if t.priority %} <span class="badge bg-warning text-dark">Urgent</span>{% endif %}</td>
           <td>{{ t.department.name }}</td>
           <td>{{ t.student.username }}</td>
-          <td>{% if t.status == 'serving' %}<span class="badge bg-success">Serving</span>{% else %}<span class="badge bg-secondary">Waiting</span>{% endif %}</td>
-          <td>{% if t.status == 'waiting' %}{{ t.position }}{% else %}-{% endif %}</td>
+          <td>{% if t.status == 'serving' %}<span class="badge bg-success">Serving</span>{% else %}<span class="badge bg-secondary">Waiting ~{{ t.wait_minutes }} min</span>{% endif %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-muted">The queue is empty.</td></tr>
+        <tr><td colspan="4" class="text-muted">The queue is empty.</td></tr>
         {% endfor %}
         </tbody>
       </table>
       </div>
     </div>
   </div>
-  <div class="col-lg-5"><div class="card p-3"><h6 class="fw-bold">Average wait by department (min)</h6><canvas id="waitChart"></canvas></div></div>
+  <div class="col-xl-3"><div class="card p-3 h-100"><h6 class="fw-bold">Average waiting time (mins)</h6><div style="height:240px"><canvas id="waitChart"></canvas></div></div></div>
+  <div class="col-xl-4">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold">Peak hours (last 30 days)</h6>
+      <div class="heat-row"><span></span>{% for d in day_names %}<span class="hd">{{ d }}</span>{% endfor %}</div>
+      {% for row in heat %}
+      <div class="heat-row"><span class="hl">{{ row.label }}</span>{% for c in row.cells %}<span class="hc" style="background: rgba(239,68,68,{{ c.alpha }})" title="{{ c.v }} tickets"></span>{% endfor %}</div>
+      {% endfor %}
+      <div class="d-flex justify-content-between small text-muted mt-2"><span>Low</span><span>High</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <div class="row g-3 text-center text-md-start">
+    <div class="col-6 col-md"><div class="d-flex align-items-center gap-3"><div class="circle" style="background:#fee2e2;color:#dc2626"><i class="bi bi-exclamation-triangle"></i></div><div><div class="small text-muted">Urgent today</div><div class="fw-bold fs-5">{{ stats.urgent_today }}</div></div></div></div>
+    <div class="col-6 col-md"><div class="d-flex align-items-center gap-3"><div class="circle" style="background:#ffedd5;color:#ea580c"><i class="bi bi-skip-forward"></i></div><div><div class="small text-muted">Skipped today</div><div class="fw-bold fs-5">{{ stats.skipped_today }}</div></div></div></div>
+    <div class="col-6 col-md"><div class="d-flex align-items-center gap-3"><div class="circle" style="background:#dbeafe;color:#2563eb"><i class="bi bi-building"></i></div><div><div class="small text-muted">Departments</div><div class="fw-bold fs-5">{{ stats.dept_count }}</div></div></div></div>
+    <div class="col-6 col-md"><div class="d-flex align-items-center gap-3"><div class="circle" style="background:#ede9fe;color:#7c3aed"><i class="bi bi-mortarboard"></i></div><div><div class="small text-muted">Registered students</div><div class="fw-bold fs-5">{{ stats.students }}</div></div></div></div>
+    <div class="col-12 col-md"><div class="d-flex align-items-center gap-3"><div class="circle" style="background:#dcfce7;color:#16a34a"><i class="bi bi-check2-circle"></i></div><div><div class="small text-muted">System status</div><div class="fw-bold fs-6 text-success">All systems operational</div></div></div></div>
+  </div>
 </div>
 
 {{ hour_labels|json_script:"hour_labels" }}
-{{ hourly|json_script:"hourly" }}
+{{ h_total|json_script:"h_total" }}
+{{ h_served|json_script:"h_served" }}
+{{ h_skipped|json_script:"h_skipped" }}
 {{ labels|json_script:"labels" }}
 {{ totals|json_script:"totals" }}
 {{ avg_waits|json_script:"waits" }}
+{{ palette|json_script:"palette" }}
+{{ grand|json_script:"grand" }}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   const get = id => JSON.parse(document.getElementById(id).textContent);
-  const colors = ['#4f46e5', '#22c55e', '#f59e0b', '#06b6d4', '#ef4444', '#a855f7'];
+  const palette = get('palette');
+  const grand = get('grand');
 
+  const mk = (label, data, color, fill) => ({ label: label, data: data, borderColor: color, backgroundColor: fill, fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: color });
   new Chart(document.getElementById('hourChart'), {
     type: 'line',
-    data: { labels: get('hour_labels'), datasets: [{ label: 'Tickets', data: get('hourly'), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.15)', fill: true, tension: 0.35 }] },
-    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    data: { labels: get('hour_labels'), datasets: [
+      mk('Total tickets', get('h_total'), '#2563eb', 'rgba(37,99,235,.12)'),
+      mk('Served', get('h_served'), '#22c55e', 'rgba(34,197,94,.10)'),
+      mk('Skipped', get('h_skipped'), '#ef4444', 'rgba(239,68,68,.08)')
+    ] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'start', labels: { usePointStyle: true, boxWidth: 8 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
   });
 
+  const centerText = { id: 'centerText', afterDraw(chart) {
+    const a = chart.chartArea; const x = (a.left + a.right) / 2; const y = (a.top + a.bottom) / 2;
+    const ctx = chart.ctx; ctx.save(); ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748b'; ctx.font = '13px sans-serif'; ctx.fillText('Total', x, y - 6);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(String(grand), x, y + 20);
+    ctx.restore();
+  } };
   new Chart(document.getElementById('deptChart'), {
     type: 'doughnut',
-    data: { labels: get('labels'), datasets: [{ data: get('totals'), backgroundColor: colors }] },
-    options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+    data: { labels: get('labels'), datasets: [{ data: get('totals'), backgroundColor: palette, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false } } },
+    plugins: [centerText]
   });
 
+  const valueLabels = { id: 'valueLabels', afterDatasetsDraw(chart) {
+    const ctx = chart.ctx; ctx.save(); ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center';
+    chart.getDatasetMeta(0).data.forEach((bar, i) => { ctx.fillText(chart.data.datasets[0].data[i], bar.x, bar.y - 6); });
+    ctx.restore();
+  } };
   new Chart(document.getElementById('waitChart'), {
     type: 'bar',
-    data: { labels: get('labels'), datasets: [{ label: 'Minutes', data: get('waits'), backgroundColor: colors, borderRadius: 8 }] },
-    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    data: { labels: get('labels'), datasets: [{ label: 'Minutes', data: get('waits'), backgroundColor: palette, borderRadius: 8 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grace: '15%' } } },
+    plugins: [valueLabels]
   });
 </script>
 {% endblock %}
