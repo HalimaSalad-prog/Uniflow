@@ -1,39 +1,79 @@
-{% extends 'base.html' %}
+{% extends 'staff_base.html' %}
 {% block content %}
-<h3 class="mb-3">Analytics</h3>
+<meta http-equiv="refresh" content="30">
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="mb-0 fw-bold">Dashboard</h3>
+    <div class="text-muted small">Monitor your campus queues in real time</div>
+  </div>
+  <a class="btn btn-primary" href="{% url 'staff' %}"><i class="bi bi-megaphone"></i> Manage queue</a>
+</div>
 
 <div class="row g-3 mb-3">
-  <div class="col-6 col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Total tickets</div><h2>{{ stats.total }}</h2></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Waiting</div><h2>{{ stats.waiting }}</h2></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Being served</div><h2>{{ stats.serving }}</h2></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3 text-center"><div class="text-muted small">Completed</div><h2>{{ stats.done }}</h2></div></div>
+  <div class="col-6 col-lg-3"><div class="stat s1"><div class="small opacity-75">Total tickets</div><div class="num">{{ stats.total }}</div><div class="small opacity-75">{{ stats.today }} today</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat s2"><div class="small opacity-75">Served today</div><div class="num">{{ stats.served_today }}</div><div class="small opacity-75">{{ stats.done }} completed overall</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat s3"><div class="small opacity-75">Average wait</div><div class="num">{{ stats.avg_wait }} <span class="fs-6">min</span></div><div class="small opacity-75">from ticket to call</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat s4"><div class="small opacity-75">Waiting now</div><div class="num">{{ stats.waiting }}</div><div class="small opacity-75">{{ stats.serving }} being served</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card p-3"><h6 class="fw-bold">Tickets today by hour</h6><canvas id="hourChart" height="110"></canvas></div></div>
+  <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold">Tickets by department</h6><canvas id="deptChart"></canvas></div></div>
 </div>
 
 <div class="row g-3">
-  <div class="col-md-6"><div class="card p-3"><h6>Tickets per department</h6><canvas id="chart1"></canvas></div></div>
-  <div class="col-md-6"><div class="card p-3"><h6>Average wait (minutes)</h6><canvas id="chart2"></canvas></div></div>
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <h6 class="fw-bold">Live queue</h6>
+      <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Ticket</th><th>Department</th><th>Student</th><th>Status</th><th>Position</th></tr></thead>
+        <tbody>
+        {% for t in live %}
+        <tr>
+          <td class="fw-semibold">{{ t.code }}{% if t.priority %} <span class="badge bg-warning text-dark">Urgent</span>{% endif %}</td>
+          <td>{{ t.department.name }}</td>
+          <td>{{ t.student.username }}</td>
+          <td>{% if t.status == 'serving' %}<span class="badge bg-success">Serving</span>{% else %}<span class="badge bg-secondary">Waiting</span>{% endif %}</td>
+          <td>{% if t.status == 'waiting' %}{{ t.position }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">The queue is empty.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5"><div class="card p-3"><h6 class="fw-bold">Average wait by department (min)</h6><canvas id="waitChart"></canvas></div></div>
 </div>
 
+{{ hour_labels|json_script:"hour_labels" }}
+{{ hourly|json_script:"hourly" }}
 {{ labels|json_script:"labels" }}
 {{ totals|json_script:"totals" }}
 {{ avg_waits|json_script:"waits" }}
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-  const labels = JSON.parse(document.getElementById('labels').textContent);
-  const totals = JSON.parse(document.getElementById('totals').textContent);
-  const waits = JSON.parse(document.getElementById('waits').textContent);
-  const colors = ['#4f46e5', '#7c3aed', '#06b6d4', '#f59e0b', '#10b981'];
+  const get = id => JSON.parse(document.getElementById(id).textContent);
+  const colors = ['#4f46e5', '#22c55e', '#f59e0b', '#06b6d4', '#ef4444', '#a855f7'];
 
-  new Chart(document.getElementById('chart1'), {
-    type: 'bar',
-    data: { labels: labels, datasets: [{ label: 'Tickets', data: totals, backgroundColor: colors }] },
+  new Chart(document.getElementById('hourChart'), {
+    type: 'line',
+    data: { labels: get('hour_labels'), datasets: [{ label: 'Tickets', data: get('hourly'), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.15)', fill: true, tension: 0.35 }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
   });
 
-  new Chart(document.getElementById('chart2'), {
+  new Chart(document.getElementById('deptChart'), {
+    type: 'doughnut',
+    data: { labels: get('labels'), datasets: [{ data: get('totals'), backgroundColor: colors }] },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '62%' }
+  });
+
+  new Chart(document.getElementById('waitChart'), {
     type: 'bar',
-    data: { labels: labels, datasets: [{ label: 'Minutes', data: waits, backgroundColor: colors }] },
+    data: { labels: get('labels'), datasets: [{ label: 'Minutes', data: get('waits'), backgroundColor: colors, borderRadius: 8 }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
 </script>
