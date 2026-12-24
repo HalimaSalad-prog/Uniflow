@@ -125,7 +125,7 @@ def analytics(request):
     for d in depts:
         waits = [
             (t.called_at - t.created_at).total_seconds() / 60
-            for t in d.ticket_set.exclude(called_at=None)
+            for t in d.ticket_set.exclude(called_at=None) if t.called_at >= t.created_at
         ]
         all_waits += waits
         avg_waits.append(round(sum(waits) / len(waits), 1) if waits else 0)
@@ -205,4 +205,5 @@ def analytics(request):
         'heat': heat,
         'live': live,
     })
+
 
